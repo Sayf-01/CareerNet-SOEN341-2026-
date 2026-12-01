@@ -20,7 +20,7 @@ class Notification(Base):
         index=True,
     )
 
-    # application_received, status_changed, interview_invited or interview_reminder
+    # application_received, status_changed, interview_invited, interview_reminder or job_alert
     type = Column(String(30), nullable=False)
     message = Column(String(255), nullable=False)
 
@@ -28,6 +28,13 @@ class Notification(Base):
     application_id = Column(
         Integer,
         ForeignKey("applications.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    # The job it is about, for job alerts (kept, but emptied, if the job is deleted)
+    job_id = Column(
+        Integer,
+        ForeignKey("jobs.id", ondelete="SET NULL"),
         nullable=True,
     )
 
