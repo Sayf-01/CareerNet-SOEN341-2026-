@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from App.core.dependencies import require_recruiter
+from App.crud.job_alerts import create_job_alerts
 from App.database.connection import get_db
 from App.models.user import User
 from App.models.job import Job
@@ -65,6 +66,8 @@ def create_job(
     )
 
     db.add(new_job)
+    db.flush()
+    create_job_alerts(db, new_job)
     db.commit()
     db.refresh(new_job)
 
