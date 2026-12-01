@@ -95,7 +95,7 @@ per-file table (frontend) to find gaps and write tests for them.
 
 ### YO-12 backend coverage
 
-The baseline was upstream `main` at `c94a985`, before the YO-12 test changes.
+The original baseline was upstream `main` at `c94a985`, before the YO-12 test changes.
 The baseline had **338 passing tests** and the final run had **347 passing
 tests**. Both runs collected branch coverage in addition to line coverage.
 Run from `backend/` in a POSIX shell:
@@ -119,6 +119,23 @@ results, and safe handling of malformed provider responses. The recommendations
 fallback test now exercises the matching service with a mocked provider reply.
 The three uncovered backend branch paths are in `App/crud/jobs.py` (24→28) and
 `App/routers/application_stats.py` (33→32 and 61→63).
+
+After integrating `origin/main` at `8455f52` (including YO-11 and YO-13), the
+same coverage command measured **363 passing tests** on upstream and **372
+passing tests** with YO-12. Both runs measured the following coverage:
+
+| File | Line | Branch |
+|---|---:|---:|
+| `App/routers/recruiter.py` | 100% (78/78) | 100% (22/22) |
+| `App/schemas/recruiter.py` | 100% (37/37) | 100% (6/6) |
+| `App/services/ai_feedback.py` | 100% (77/77) | 100% (32/32) |
+| `App/services/ai_matching.py` | 99.16% (118/119) | 97.37% (37/38) |
+| All measured backend code | 99.92% (1230/1231) | 98.47% (258/262) |
+
+The three original branch gaps remain. The additional gap is the missing-model
+path in `App/services/ai_matching.py` (187→188). The YO-12 matching tests also
+verify that provider errors omit private details and that a recommendation
+without valid reasons is dropped.
 
 ## Code analysis (SonarCloud)
 
