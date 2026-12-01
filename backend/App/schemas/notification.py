@@ -7,12 +7,13 @@ class NotificationItem(BaseModel):
     """One notification in the bell list."""
 
     id: int
-    type: str  # application_received, status_changed, interview_invited or interview_reminder
+    type: str  # application_received, status_changed, interview_invited, interview_reminder or job_alert
     message: str
     is_read: bool
     created_at: datetime
     application_id: int | None = None  # the application it is about, if any
     interview_at: datetime | None = None  # the interview date of that application, if any
+    job_id: int | None = None  # the job it is about (job alerts), if any
 
 
 class NotificationList(BaseModel):
