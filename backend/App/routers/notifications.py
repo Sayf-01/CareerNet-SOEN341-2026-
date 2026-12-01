@@ -27,6 +27,7 @@ def to_item(db: Session, notification) -> NotificationItem:
         is_read=notification.is_read,
         created_at=notification.created_at,
         application_id=notification.application_id,
+        job_id=notification.job_id,
         interview_at=interview_at,
     )
 
