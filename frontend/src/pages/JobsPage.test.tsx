@@ -147,39 +147,30 @@ describe('JobsPage', () => {
     expect(await screen.findByRole('button', { name: 'Save this search' })).toBeInTheDocument()
   })
 
-  it('fills the form and searches when a saved search is clicked', async () => {
+  it.each([
+    {
+      name: 'keyword and category',
+      saved: { keyword: 'python', location: null, category: 'Design' },
+      label: 'keyword: python, Design',
+      form: { keyword: 'python', location: '', category: 'Design' },
+    },
+    {
+      name: 'location only (empty parts mean "All")',
+      saved: { keyword: null, location: 'Toronto', category: null },
+      label: 'Toronto',
+      form: { keyword: '', location: 'Toronto', category: '' },
+    },
+  ])('fills the form and searches when a saved search is clicked: $name', async ({ saved, label, form }) => {
     mockSearch.mockResolvedValue({ items: [job(1)], total: 1 })
-    mockGetSaved.mockResolvedValue({
-      items: [{ id: 7, keyword: 'python', location: null, category: 'Design', created_at: '2026-11-30T22:00:00Z' }],
-    })
+    mockGetSaved.mockResolvedValue({ items: [{ id: 7, created_at: '2026-11-30T22:00:00Z', ...saved }] })
     renderPage()
     await screen.findByText('Job 1')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Use saved search: keyword: python, Design' }))
+    await userEvent.click(await screen.findByRole('button', { name: `Use saved search: ${label}` }))
 
-    expect(screen.getByLabelText('Keyword')).toHaveValue('python')
-    expect(screen.getByLabelText('Location')).toHaveValue('')
-    expect(screen.getByLabelText('Category')).toHaveValue('Design')
-    await vi.waitFor(() =>
-      expect(mockSearch).toHaveBeenLastCalledWith({ keyword: 'python', location: '', category: 'Design', page: 1 }),
-    )
-  })
-
-  it('treats empty parts of a saved search as "All"', async () => {
-    mockSearch.mockResolvedValue({ items: [job(1)], total: 1 })
-    mockGetSaved.mockResolvedValue({
-      items: [{ id: 8, keyword: null, location: 'Toronto', category: null, created_at: '2026-11-30T22:00:00Z' }],
-    })
-    renderPage()
-    await screen.findByText('Job 1')
-
-    await userEvent.click(await screen.findByRole('button', { name: 'Use saved search: Toronto' }))
-
-    expect(screen.getByLabelText('Keyword')).toHaveValue('')
-    expect(screen.getByLabelText('Location')).toHaveValue('Toronto')
-    expect(screen.getByLabelText('Category')).toHaveValue('')
-    await vi.waitFor(() =>
-      expect(mockSearch).toHaveBeenLastCalledWith({ keyword: '', location: 'Toronto', category: '', page: 1 }),
-    )
+    expect(screen.getByLabelText('Keyword')).toHaveValue(form.keyword)
+    expect(screen.getByLabelText('Location')).toHaveValue(form.location)
+    expect(screen.getByLabelText('Category')).toHaveValue(form.category)
+    await vi.waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith({ ...form, page: 1 }))
   })
 })

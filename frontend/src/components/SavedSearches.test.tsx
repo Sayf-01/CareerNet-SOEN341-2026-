@@ -104,14 +104,6 @@ describe('SavedSearches', () => {
     expect(screen.getByRole('button', { name: 'Save this search' })).toBeEnabled()
   })
 
-  it('shows a default message when saving fails with a non-Error', async () => {
-    mockGet.mockResolvedValue({ items: [] })
-    mockSave.mockRejectedValue('weird')
-    renderPanel()
-    await screen.findByText(/No saved searches yet/)
-    await userEvent.click(screen.getByRole('button', { name: 'Save this search' }))
-    expect(await screen.findByText('Unable to save this search.')).toBeInTheDocument()
-  })
 
   it('removes a search and updates the list', async () => {
     mockGet.mockResolvedValue({ items: [PYTHON_MTL, DESIGN] })
@@ -136,13 +128,6 @@ describe('SavedSearches', () => {
     expect(screen.getByRole('button', { name: 'Use saved search: Design' })).toBeInTheDocument()
   })
 
-  it('shows a default message when removing fails with a non-Error', async () => {
-    mockGet.mockResolvedValue({ items: [DESIGN] })
-    mockDelete.mockRejectedValue('weird')
-    renderPanel()
-    await userEvent.click(await screen.findByRole('button', { name: 'Remove saved search: Design' }))
-    expect(await screen.findByText('Unable to remove this search.')).toBeInTheDocument()
-  })
 
   it('applies a saved search when its name is clicked', async () => {
     mockGet.mockResolvedValue({ items: [PYTHON_MTL] })
@@ -153,23 +138,32 @@ describe('SavedSearches', () => {
     expect(onApply).toHaveBeenCalledWith(PYTHON_MTL)
   })
 
-  it('does not update after it is closed', async () => {
-    let resolveList: (value: { items: SavedSearch[] }) => void = () => {}
-    mockGet.mockReturnValue(new Promise((resolve) => { resolveList = resolve }))
+  it.each([
+    { action: 'saving', button: 'Save this search', fail: () => mockSave.mockRejectedValue('weird'), text: 'Unable to save this search.' },
+    { action: 'removing', button: 'Remove saved search: Design', fail: () => mockDelete.mockRejectedValue('weird'), text: 'Unable to remove this search.' },
+  ])('shows a default message when $action fails with a non-Error', async ({ button, fail, text }) => {
+    mockGet.mockResolvedValue({ items: [DESIGN] })
+    fail()
     renderPanel()
-    cleanup()
-    resolveList({ items: [DESIGN] })
-    await Promise.resolve()
-    expect(screen.queryByText('Design')).not.toBeInTheDocument()
+
+    await userEvent.click(await screen.findByRole('button', { name: button }))
+
+    expect(await screen.findByText(text)).toBeInTheDocument()
   })
 
-  it('ignores a load error after it is closed', async () => {
-    let rejectList: (reason: unknown) => void = () => {}
-    mockGet.mockReturnValue(new Promise((_resolve, reject) => { rejectList = reject }))
+  it.each([
+    { outcome: 'the list', settle: (ok: (v: { items: SavedSearch[] }) => void) => ok({ items: [DESIGN] }), hidden: 'Design' },
+    { outcome: 'a load error', settle: (_ok: unknown, fail: (e: unknown) => void) => fail(new Error('late')), hidden: 'late' },
+  ])('ignores $outcome arriving after it is closed', async ({ settle, hidden }) => {
+    let ok: (v: { items: SavedSearch[] }) => void = () => {}
+    let fail: (e: unknown) => void = () => {}
+    mockGet.mockReturnValue(new Promise((resolve, reject) => { ok = resolve; fail = reject }))
     renderPanel()
     cleanup()
-    rejectList(new Error('late'))
+
+    settle(ok, fail)
     await Promise.resolve()
-    expect(screen.queryByText('late')).not.toBeInTheDocument()
+
+    expect(screen.queryByText(hidden)).not.toBeInTheDocument()
   })
 })
