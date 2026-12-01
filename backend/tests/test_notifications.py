@@ -60,7 +60,7 @@ def test_list_is_newest_first(client):
     assert [item["message"] for item in body["items"]] == ["second", "first"]
     assert body["unread_count"] == 2
     assert set(body["items"][0]) == {
-        "id", "type", "message", "is_read", "created_at", "application_id", "interview_at",
+        "id", "type", "message", "is_read", "created_at", "application_id", "interview_at", "job_id",
     }
 
 
