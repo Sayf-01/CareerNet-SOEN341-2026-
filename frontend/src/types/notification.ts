@@ -14,7 +14,7 @@ export interface AppNotification {
   created_at: string;
   application_id: number | null;
   interview_at: string | null;
-  job_id?: number | null;
+  job_id: number | null;
 }
 
 export interface NotificationList {

@@ -20,8 +20,15 @@ vi.mock("react-router-dom", async (importOriginal) => {
 
 function note(id: number, extra: Partial<AppNotification> = {}): AppNotification {
   return {
-    id, type: "status_changed", message: `Notification ${id}`, is_read: false,
-    created_at: "2026-11-14T10:00:00Z", application_id: 1, interview_at: null, ...extra,
+    id,
+    type: "status_changed",
+    message: `Notification ${id}`,
+    is_read: false,
+    created_at: "2026-11-14T10:00:00Z",
+    application_id: 1,
+    interview_at: null,
+    job_id: null,
+    ...extra,
   };
 }
 

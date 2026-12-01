@@ -18,9 +18,7 @@ function NotificationsPage() {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  async function handleNotificationClick(notification: AppNotification) {
-    if (notification.type !== "job_alert") return;
-
+ async function handleNotificationClick(notification: AppNotification) {
     if (!notification.is_read) {
       try {
         await markNotificationRead(notification.id);

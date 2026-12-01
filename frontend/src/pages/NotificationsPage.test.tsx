@@ -35,11 +35,11 @@ vi.mock("react-router-dom", async (importOriginal) => {
 
 const INVITE: AppNotification = {
   id: 1, type: "interview_invited", message: "You are invited to an interview", is_read: false,
-  created_at: "2026-11-14T10:00:00Z", application_id: 4, interview_at: "2026-11-20T15:00:00Z",
+  created_at: "2026-11-14T10:00:00Z", application_id: 4, interview_at: "2026-11-20T15:00:00Z",job_id: null,
 };
 const OLD: AppNotification = {
   id: 2, type: "status_changed", message: "Your application is under review", is_read: true,
-  created_at: "2026-11-10T10:00:00Z", application_id: 3, interview_at: null,
+  created_at: "2026-11-10T10:00:00Z", application_id: 3, interview_at: null,job_id: null,
 };
 
 afterEach(() => {
@@ -152,5 +152,41 @@ describe("NotificationsPage", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith("/jobs");
     expect(markNotificationRead).not.toHaveBeenCalled();
+  });
+  it("JA-5: still opens the job when marking the alert as read fails", async () => {
+    vi.mocked(getNotifications).mockResolvedValue({
+      items: [{
+        ...INVITE,
+        id: 44,
+        type: "job_alert",
+        message: "New matching job available",
+        application_id: null,
+        interview_at: null,
+        job_id: 75,
+        is_read: false,
+      }],
+      unread_count: 1,
+    });
+
+    vi.mocked(markNotificationRead).mockRejectedValue(
+      new Error("Network error")
+    );
+
+    render(<NotificationsPage />);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "New matching job available",
+      })
+    );
+
+    await waitFor(() => {
+      expect(markNotificationRead).toHaveBeenCalledWith(44);
+      expect(mockNavigate).toHaveBeenCalledWith("/jobs/75");
+    });
+
+    // The notification remains unread because the API request failed.
+    expect(screen.getByTestId("notification-44"))
+      .toHaveAttribute("data-unread", "true");
   });
 });
