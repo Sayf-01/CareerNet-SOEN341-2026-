@@ -1,6 +1,8 @@
 [run]
 relative_files = True
-include = App/*
+include =
+    App/*
+    alembic/versions/a7c3e9d41b26_*.py
 omit =
     */__pycache__/*
 
