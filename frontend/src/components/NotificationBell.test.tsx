@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import NotificationBell from "./NotificationBell";
@@ -93,7 +93,7 @@ describe("NotificationBell", () => {
     vi.useFakeTimers();
     vi.mocked(getNotifications).mockResolvedValueOnce({ items: [note(1)], unread_count: 1 });
     renderBell();
-    await act(async () => {});
+    await act(async () => { });
     expect(screen.getByLabelText("Notifications, 1 unread")).toBeInTheDocument();
 
     vi.mocked(getNotifications).mockResolvedValueOnce({ items: [note(1), note(2)], unread_count: 2 });
@@ -104,5 +104,55 @@ describe("NotificationBell", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
     expect(screen.getByLabelText("Notifications, 2 unread")).toBeInTheDocument();
     expect(getNotifications).toHaveBeenCalledTimes(3);
+  });
+
+  it("JA-5: opens the matching job and marks the alert as read", async () => {
+    vi.mocked(getNotifications).mockResolvedValue({
+      items: [
+        note(10, {
+          type: "job_alert",
+          message: "New job matches your search",
+          application_id: null,
+          job_id: 42,
+        }),
+      ],
+      unread_count: 1,
+    });
+
+    renderBell();
+
+    fireEvent.click(await screen.findByLabelText("Notifications, 1 unread"));
+    fireEvent.click(screen.getByRole("menuitem", {
+      name: "New job matches your search",
+    }));
+
+    expect(markNotificationRead).toHaveBeenCalledWith(10);
+    expect(await screen.findByLabelText("Notifications, 0 unread")).toBeInTheDocument();
+    expect(mockNavigate).toHaveBeenCalledWith("/jobs/42");
+  });
+
+  it("JA-5: opens the jobs list if the matching job was deleted", async () => {
+    vi.mocked(getNotifications).mockResolvedValue({
+      items: [
+        note(11, {
+          type: "job_alert",
+          message: "Job is no longer available",
+          application_id: null,
+          job_id: null,
+        }),
+      ],
+      unread_count: 1,
+    });
+
+    renderBell();
+
+    fireEvent.click(await screen.findByLabelText("Notifications, 1 unread"));
+    fireEvent.click(screen.getByRole("menuitem", {
+      name: "Job is no longer available",
+    }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/jobs");
+    });
   });
 });

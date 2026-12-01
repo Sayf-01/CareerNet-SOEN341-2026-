@@ -1,15 +1,41 @@
 import { useEffect, useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 import Alert from "../components/Alert";
 import Loader from "../components/Loader";
-import { getNotifications, markAllNotificationsRead } from "../api/notifications";
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  notificationLink,
+} from "../api/notifications";
 import type { AppNotification } from "../types/notification";
+
 
 // Full list of the user's notifications, newest first (the backend sorts them).
 function NotificationsPage() {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  async function handleNotificationClick(notification: AppNotification) {
+    if (notification.type !== "job_alert") return;
+
+    if (!notification.is_read) {
+      try {
+        await markNotificationRead(notification.id);
+        setItems((list) =>
+          list.map((n) =>
+            n.id === notification.id ? { ...n, is_read: true } : n
+          )
+        );
+      } catch {
+        // Still navigate if marking the notification as read fails.
+      }
+    }
+
+    navigate(notificationLink(notification));
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -68,7 +94,27 @@ function NotificationsPage() {
                 backgroundColor: n.is_read ? "#ffffff" : "#ddf4ff", fontWeight: n.is_read ? "normal" : "bold",
               }}
             >
-              <div>{n.message}</div>
+              {n.type === "job_alert" ? (
+                <button
+                  type="button"
+                  onClick={() => void handleNotificationClick(n)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    padding: 0,
+                    color: "#0969da",
+                    cursor: "pointer",
+                    font: "inherit",
+                    fontWeight: "inherit",
+                    textAlign: "left",
+                    textDecoration: "underline",
+                  }}
+                >
+                  {n.message}
+                </button>
+              ) : (
+                <div>{n.message}</div>
+              )}
               {n.interview_at && (
                 <div style={{ fontSize: "14px", marginTop: "4px" }}>
                   Interview: {new Date(n.interview_at).toLocaleString()}
