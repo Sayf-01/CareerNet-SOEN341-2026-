@@ -162,7 +162,7 @@ describe('NotificationsPage states', () => {
   it('shows an error when marking all as read fails', async () => {
     vi.mocked(getNotifications).mockResolvedValue({
       items: [
-        { id: 1, type: 'status_changed', message: 'Hello', is_read: false, created_at: '2026-11-14T10:00:00Z', application_id: 1, interview_at: null },
+        { id: 1, type: 'status_changed', message: 'Hello', is_read: false, created_at: '2026-11-14T10:00:00Z', application_id: 1, interview_at: null,job_id: null },
       ],
       unread_count: 1,
     })
@@ -179,7 +179,7 @@ describe('NotificationsPage states', () => {
   it('uses a default message when marking fails with a non-Error', async () => {
     vi.mocked(getNotifications).mockResolvedValue({
       items: [
-        { id: 1, type: 'status_changed', message: 'Hello', is_read: false, created_at: '2026-11-14T10:00:00Z', application_id: 1, interview_at: null },
+        { id: 1, type: 'status_changed', message: 'Hello', is_read: false, created_at: '2026-11-14T10:00:00Z', application_id: 1, interview_at: null,job_id: null },
       ],
       unread_count: 1,
     })
