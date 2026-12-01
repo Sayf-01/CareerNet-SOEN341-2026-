@@ -4,11 +4,15 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { searchJobs } from '../api/jobs'
+import { getSavedSearches } from '../api/savedSearches'
 import type { Job } from '../types/job'
 import JobsPage from './JobsPage'
 
 vi.mock('../api/jobs', () => ({ searchJobs: vi.fn(), JOBS_PER_PAGE: 10 }))
 const mockSearch = vi.mocked(searchJobs)
+// the saved searches panel (JA-4) loads its own list; fake it so no backend is needed
+vi.mock('../api/savedSearches')
+const mockGetSaved = vi.mocked(getSavedSearches)
 
 function job(id: number, title = `Job ${id}`): Job {
   return {
@@ -31,6 +35,8 @@ function renderPage() {
 
 beforeEach(() => {
   mockSearch.mockReset()
+  mockGetSaved.mockReset()
+  mockGetSaved.mockResolvedValue({ items: [] })
 })
 afterEach(() => {
   cleanup()
@@ -127,5 +133,44 @@ describe('JobsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Previous' }))
     expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+  })
+
+  it('shows "Save this search" only once a filter is applied', async () => {
+    mockSearch.mockResolvedValue({ items: [job(1)], total: 1 })
+    renderPage()
+    await screen.findByText('Job 1')
+    expect(screen.queryByRole('button', { name: 'Save this search' })).not.toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Location'), 'Toronto')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(await screen.findByRole('button', { name: 'Save this search' })).toBeInTheDocument()
+  })
+
+  it.each([
+    {
+      name: 'keyword and category',
+      saved: { keyword: 'python', location: null, category: 'Design' },
+      label: 'keyword: python, Design',
+      form: { keyword: 'python', location: '', category: 'Design' },
+    },
+    {
+      name: 'location only (empty parts mean "All")',
+      saved: { keyword: null, location: 'Toronto', category: null },
+      label: 'Toronto',
+      form: { keyword: '', location: 'Toronto', category: '' },
+    },
+  ])('fills the form and searches when a saved search is clicked: $name', async ({ saved, label, form }) => {
+    mockSearch.mockResolvedValue({ items: [job(1)], total: 1 })
+    mockGetSaved.mockResolvedValue({ items: [{ id: 7, created_at: '2026-11-30T22:00:00Z', ...saved }] })
+    renderPage()
+    await screen.findByText('Job 1')
+
+    await userEvent.click(await screen.findByRole('button', { name: `Use saved search: ${label}` }))
+
+    expect(screen.getByLabelText('Keyword')).toHaveValue(form.keyword)
+    expect(screen.getByLabelText('Location')).toHaveValue(form.location)
+    expect(screen.getByLabelText('Category')).toHaveValue(form.category)
+    await vi.waitFor(() => expect(mockSearch).toHaveBeenLastCalledWith({ ...form, page: 1 }))
   })
 })
