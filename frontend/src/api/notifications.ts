@@ -15,5 +15,13 @@ export async function markAllNotificationsRead(): Promise<{ updated: number }> {
 
 // Where clicking a notification should take the user.
 export function notificationLink(notification: AppNotification): string {
-  return notification.type === "application_received" ? "/recruiter" : "/applications";
+  if (notification.type === "job_alert") {
+    return notification.job_id != null
+      ? `/jobs/${notification.job_id}`
+      : "/jobs";
+  }
+
+  return notification.type === "application_received"
+    ? "/recruiter"
+    : "/applications";
 }
