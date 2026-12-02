@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import JobCard from "../components/JobCard";
 import Button from "../components/Button";
 import Input from "../components/Input";
+import SavedSearches from "../components/SavedSearches";
 
 import { JOBS_PER_PAGE, searchJobs } from "../api/jobs";
 
@@ -14,6 +15,7 @@ import {
 } from "../constants/jobFilters";
 
 import type { Job, JobSearchParams } from "../types/job";
+import type { SavedSearch } from "../types/savedSearch";
 
 type JobFilters = Omit<JobSearchParams, "page">;
 
@@ -120,6 +122,22 @@ function JobsPage() {
 
     setPage(1);
     setAppliedFilters({ ...emptyFilters });
+  }
+
+  // Fill the form with a saved search and run it (JA-4).
+  function handleApplySavedSearch(search: SavedSearch) {
+    const filters = {
+      keyword: search.keyword ?? "",
+      location: search.location ?? ALL_FILTER_VALUE,
+      category: search.category ?? ALL_FILTER_VALUE,
+    };
+
+    setKeyword(filters.keyword);
+    setLocation(filters.location);
+    setCategory(filters.category);
+
+    setPage(1);
+    setAppliedFilters(filters);
   }
 
   function handlePreviousPage() {
@@ -304,6 +322,13 @@ function JobsPage() {
           </div>
         </div>
       </form>
+
+      {/* Job alerts: save the current search (JA-4) */}
+      <SavedSearches
+        filters={appliedFilters}
+        canSave={hasActiveFilters}
+        onApply={handleApplySavedSearch}
+      />
 
       {/* Loading state */}
       {isLoading && (
