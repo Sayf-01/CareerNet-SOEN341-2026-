@@ -155,5 +155,6 @@ Only defensive checks that the interface cannot reach are left untested:
 
 - `frontend/src/components/ApplicantRow.tsx` (invalid interview date): the browser's date picker never returns an unreadable date.
 - `frontend/src/pages/RecruiterJobPage.tsx` ("Posting is not loaded" and the double-click guard on archive): the form and the archive button are not shown until the posting is loaded.
+- Withdrawing someone else's application: not tested because the app has no withdraw endpoint.
 
 The YO-12 table above records backend line and branch coverage separately.
