@@ -12,6 +12,7 @@ APPLICATION_RECEIVED = "application_received"  # to the recruiter
 STATUS_CHANGED = "status_changed"  # to the job seeker
 INTERVIEW_INVITED = "interview_invited"  # to the job seeker
 INTERVIEW_REMINDER = "interview_reminder"  # to the job seeker, the day before
+JOB_ALERT = "job_alert"  # to the job seeker, when a new job matches a saved search
 
 # Rule for every function here: db.add + db.flush, but NEVER db.commit.
 # The caller commits, so a notification is saved together with the change that caused it.
@@ -35,6 +36,7 @@ def create_notification(
     type: str,
     message: str,
     application_id: int | None = None,
+    job_id: int | None = None,
     event_key: str | None = None,
 ):
     """Adds a notification. Returns None if this user already has one with the same event_key."""
@@ -51,6 +53,7 @@ def create_notification(
         user_id=user_id,
         type=type,
         message=message[:255],  # the column holds 255 characters
+        job_id=job_id,
         application_id=application_id,
         event_key=event_key,
     )
