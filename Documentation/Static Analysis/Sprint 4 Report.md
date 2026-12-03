@@ -35,9 +35,9 @@ Each issue is found in SonarCloud by its file and line (see the Issues list link
 | 6 | `Documentation/Sprint 3/CareerNet_Sprint_3_Gantt.html` | 1 | Missing `lang` attribute on `<html>` | Reliability | Medium | Sayf | Fixed and merged in PR #223 | `30911d2` |
 | 7 | `Documentation/Sprint 3/CareerNet_Sprint_3_Gantt.html` | 266 | Prefer `Number.parseFloat` over `parseFloat` | Reliability | Medium | Sayf | Fixed and merged in PR #223 | `30911d2` |
 | 8 | `Documentation/Sprint 3/CareerNet_Sprint_3_Gantt.html` | 283 | Prefer `Number.parseFloat` over `parseFloat` | Reliability | Medium | Sayf | Fixed and merged in PR #223 | `30911d2` |
-| 9 | `src/api/client.ts` | 33 | Regular expression (`.replace(/\/+$/, "")` strips trailing slashes) with super-linear backtracking | Reliability | Medium | Krish | Open (GitHub issue #219) | |
-| 10 | `src/pages/RegisterPage.tsx` | 28 | Regular expression with super-linear backtracking (email check) | Reliability | Medium | Krish | Open (GitHub issue #219) | |
-| 11 | `src/pages/LoginPage.tsx` | 41 | Regular expression with super-linear backtracking (email check) | Reliability | Medium | Dany | Open (GitHub issue #220) | |
+| 9 | `src/api/client.ts` | 33 | Regular expression (`.replace(/\/+$/, "")` strips trailing slashes) with super-linear backtracking | Reliability | Medium | Krish | Fixed and merged in PR #243 (closes #219) | `9ec7b75` |
+| 10 | `src/pages/RegisterPage.tsx` | 28 | Regular expression with super-linear backtracking (email check) | Reliability | Medium | Krish | Fixed and merged in PR #243 (closes #219) | `9ec7b75` |
+| 11 | `src/pages/LoginPage.tsx` | 41 | Regular expression with super-linear backtracking (email check) | Reliability | Medium | Dany | Fixed and merged in PR #238 (closes #220) | `cc125ad` |
 
 ## Notes
 
